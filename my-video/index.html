@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sample - Hyperframes</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      body,
+      html {
+        margin: 0;
+        padding: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background-color: #f5f0e0;
+        font-family: "Outfit", "Lexend", sans-serif;
+      }
+
+      #main-composition {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+
+      #grain-overlay-comp {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 100;
+      }
+
+      @keyframes grain-noise {
+        0%, 100% { transform: translate(0, 0); }
+        25% { transform: translate(-5%, -5%); }
+        50% { transform: translate(10%, 5%); }
+        75% { transform: translate(-10%, 10%); }
+      }
+
+      .grain-texture {
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: url("https://www.transparenttextures.com/patterns/natural-paper.png");
+        opacity: 0.15;
+        animation: grain-noise 0.5s steps(1) infinite;
+      }
+
+      .comp-layer {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+
+      .center-card {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        opacity: 0;
+      }
+
+      .big-title {
+        font-size: 140px;
+        font-weight: 600;
+        color: #3b5e3a;
+        margin: 0;
+        letter-spacing: -3px;
+      }
+
+      .big-subtitle {
+        font-size: 56px;
+        font-weight: 400;
+        color: #cc8832;
+        margin: 20px 0 0 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="main-composition"
+      data-composition-id="main-video"
+      data-width="1920"
+      data-height="1080"
+      data-start="0"
+      data-duration="5"
+    >
+      <div
+        id="grain-overlay-comp"
+        data-composition-id="grain-overlay"
+        data-width="1920"
+        data-height="1080"
+        data-start="0"
+        data-duration="5"
+        data-track-index="100"
+      >
+        <div class="grain-texture"></div>
+        <script>
+          const grainTl = gsap.timeline({ paused: true });
+          window.__timelines = window.__timelines || {};
+          window.__timelines["grain-overlay"] = grainTl;
+        </script>
+      </div>
+
+      <div
+        id="intro-layer"
+        class="comp-layer clip"
+        data-composition-id="intro"
+        data-composition-src="compositions/intro.html"
+        data-start="0"
+        data-duration="2.5"
+        data-track-index="1"
+      ></div>
+
+      <div
+        id="hero-card"
+        class="center-card clip"
+        data-start="2.5"
+        data-duration="2.5"
+        data-track-index="2"
+      >
+        <h1 class="big-title">Hello, Hyperframes</h1>
+        <p class="big-subtitle">Code-first video, rendered to MP4.</p>
+      </div>
+
+      <script>
+        const tl = gsap.timeline({ paused: true });
+
+        tl.fromTo(
+          "#hero-card",
+          { opacity: 0, y: 40 },
+          { opacity: 1, y: 0, duration: 0.8, ease: "power2.out" },
+          2.5,
+        );
+
+        tl.to(
+          "#hero-card",
+          { opacity: 0, y: -30, duration: 0.6, ease: "power2.in" },
+          4.4,
+        );
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main-video"] = tl;
+      </script>
+    </div>
+  </body>
+</html>

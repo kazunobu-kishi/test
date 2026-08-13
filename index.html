@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RADIO STUDIO — 手元でいじれるラジオ配信卓</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📻</text></svg>"
+    />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon">📻</span>
+        <span class="brand-name">RADIO<em>STUDIO</em></span>
+      </div>
+
+      <div class="meter" title="録音される音のレベル。赤まで振り切ると音が割れます">
+        <span class="meter-label">LEVEL</span>
+        <div class="meter-track">
+          <div class="meter-fill" id="meterFill"></div>
+          <div class="meter-peak" id="meterPeak"></div>
+        </div>
+      </div>
+
+      <div class="rec-zone">
+        <span class="rec-time" id="recTime">00:00</span>
+        <button class="btn btn-rec" id="recBtn" aria-pressed="false">
+          <span class="rec-dot"></span><span id="recLabel">録音</span>
+        </button>
+        <button class="btn btn-ghost" id="pauseBtn" disabled title="録音を一時停止 / 再開">‖</button>
+      </div>
+    </header>
+
+    <p class="status" id="status" role="status">読み込み中…</p>
+
+    <main class="board">
+      <div class="col col-left">
+      <!-- ==================== マイク ==================== -->
+      <section class="panel panel-mic">
+        <h2><span class="dot"></span>マイク</h2>
+
+        <div class="mic-row">
+          <button class="btn btn-primary" id="micConnect">マイクを接続</button>
+          <label class="switch">
+            <input type="checkbox" id="micLatch" />
+            <span>マイクON（固定）</span>
+          </label>
+        </div>
+
+        <button class="talk" id="talkBtn" disabled>
+          <span class="talk-main">押している間だけ喋る</span>
+          <span class="talk-sub">スペースキー</span>
+        </button>
+
+        <div class="ctl">
+          <label for="micTrim">入力ゲイン</label>
+          <input type="range" id="micTrim" min="0" max="3" step="0.05" value="1" />
+          <output for="micTrim">1.00</output>
+        </div>
+
+        <div class="ctl">
+          <label for="duck">トーク中に曲を絞る</label>
+          <input type="range" id="duck" min="0" max="1" step="0.01" value="0.25" />
+          <output for="duck">25%</output>
+        </div>
+
+        <label class="switch switch-warn">
+          <input type="checkbox" id="micMonitor" />
+          <span>自分の声をスピーカーに返す<small>ヘッドホン推奨（ハウリング注意）</small></span>
+        </label>
+      </section>
+
+      <!-- ==================== 出力 ==================== -->
+      <section class="panel panel-out">
+        <h2><span class="dot"></span>出力</h2>
+        <div class="ctl">
+          <label for="master">マスター<small>録音される音</small></label>
+          <input type="range" id="master" min="0" max="1.5" step="0.01" value="1" />
+          <output for="master">100%</output>
+        </div>
+        <div class="ctl">
+          <label for="monitor">モニター<small>スピーカーの音だけ</small></label>
+          <input type="range" id="monitor" min="0" max="1.5" step="0.01" value="0.9" />
+          <output for="monitor">90%</output>
+        </div>
+      </section>
+
+      <!-- ==================== プリセット ==================== -->
+      <section class="panel panel-presets">
+        <h2><span class="dot"></span>プリセット</h2>
+        <p class="hint">卓のツマミの状態をまとめて呼び出せます。設定は自動保存され、次に開いたときも同じ状態から始まります。</p>
+
+        <div class="preset-row">
+          <select id="presetSelect" aria-label="プリセットを選ぶ"></select>
+          <button class="btn btn-primary" id="presetApply">呼び出す</button>
+        </div>
+
+        <div class="preset-row">
+          <input type="text" id="presetName" placeholder="新しいプリセット名" maxlength="24" />
+          <button class="btn" id="presetSave">今の設定を保存</button>
+        </div>
+
+        <div class="preset-row preset-row-sub">
+          <button class="btn btn-ghost" id="presetDelete">削除</button>
+          <button class="btn btn-ghost" id="presetExport">書き出し</button>
+          <label class="btn btn-ghost">
+            読み込み
+            <input type="file" id="presetImport" accept="application/json,.json" hidden />
+          </label>
+        </div>
+      </section>
+      </div>
+
+      <div class="col col-mid">
+      <!-- ==================== エフェクト ==================== -->
+      <section class="panel panel-fx">
+        <h2><span class="dot"></span>エフェクト</h2>
+
+        <article class="fx" data-fx="comp">
+          <header>
+            <label class="switch"><input type="checkbox" id="fxComp" checked /><span>コンプ</span></label>
+            <small>音量を均して聴きやすく</small>
+          </header>
+          <div class="ctl">
+            <label for="compAmount">かかり具合</label>
+            <input type="range" id="compAmount" min="0" max="1" step="0.01" value="0.45" />
+            <output for="compAmount">45%</output>
+          </div>
+        </article>
+
+        <article class="fx" data-fx="echo">
+          <header>
+            <label class="switch"><input type="checkbox" id="fxEcho" /><span>エコー</span></label>
+            <small>やまびこ</small>
+          </header>
+          <div class="ctl">
+            <label for="echoTime">間隔</label>
+            <input type="range" id="echoTime" min="0.05" max="1.2" step="0.01" value="0.28" />
+            <output for="echoTime">280ms</output>
+          </div>
+          <div class="ctl">
+            <label for="echoFb">繰り返し</label>
+            <input type="range" id="echoFb" min="0" max="0.9" step="0.01" value="0.35" />
+            <output for="echoFb">35%</output>
+          </div>
+          <div class="ctl">
+            <label for="echoMix">量</label>
+            <input type="range" id="echoMix" min="0" max="1" step="0.01" value="0.45" />
+            <output for="echoMix">45%</output>
+          </div>
+        </article>
+
+        <article class="fx" data-fx="reverb">
+          <header>
+            <label class="switch"><input type="checkbox" id="fxReverb" /><span>リバーブ</span></label>
+            <small>残響</small>
+          </header>
+          <div class="ctl">
+            <label for="revSize">広さ</label>
+            <input type="range" id="revSize" min="0.3" max="5" step="0.1" value="1.8" />
+            <output for="revSize">1.8秒</output>
+          </div>
+          <div class="ctl">
+            <label for="revMix">量</label>
+            <input type="range" id="revMix" min="0" max="1" step="0.01" value="0.4" />
+            <output for="revMix">40%</output>
+          </div>
+        </article>
+
+        <article class="fx" data-fx="radio">
+          <header>
+            <label class="switch"><input type="checkbox" id="fxRadio" /><span>ラジオボイス</span></label>
+            <small>無線・電話ごしの声</small>
+          </header>
+          <div class="ctl">
+            <label for="radioDrive">歪み</label>
+            <input type="range" id="radioDrive" min="0" max="60" step="1" value="12" />
+            <output for="radioDrive">12</output>
+          </div>
+          <div class="ctl">
+            <label for="radioMix">量</label>
+            <input type="range" id="radioMix" min="0" max="1" step="0.01" value="1" />
+            <output for="radioMix">100%</output>
+          </div>
+        </article>
+
+        <article class="fx" data-fx="robot">
+          <header>
+            <label class="switch"><input type="checkbox" id="fxRobot" /><span>ロボ声</span></label>
+            <small>リングモジュレーター</small>
+          </header>
+          <div class="ctl">
+            <label for="robotFreq">周波数</label>
+            <input type="range" id="robotFreq" min="10" max="400" step="1" value="42" />
+            <output for="robotFreq">42Hz</output>
+          </div>
+          <div class="ctl">
+            <label for="robotMix">量</label>
+            <input type="range" id="robotMix" min="0" max="1" step="0.01" value="0.8" />
+            <output for="robotMix">80%</output>
+          </div>
+        </article>
+
+        <button class="btn btn-ghost btn-wide" id="fxReset">エフェクトを全部OFF</button>
+      </section>
+      </div>
+
+      <div class="col col-right">
+      <!-- ==================== 効果音 ==================== -->
+      <section class="panel panel-pads" id="padPanel">
+        <h2><span class="dot"></span>効果音ライブラリ</h2>
+        <p class="hint">
+          パッドのキーを押すと鳴ります。音声ファイルをこのパネルにドロップすると音源を追加でき、
+          並び順・名前・キー・音量は次に開いたときも保たれます。
+        </p>
+
+        <div class="pads" id="pads"></div>
+
+        <div class="pad-tools">
+          <label class="btn btn-primary">
+            音源を追加
+            <input type="file" id="padAdd" accept="audio/*" multiple hidden />
+          </label>
+          <button class="btn btn-ghost" id="padManageBtn" aria-expanded="false">管理</button>
+          <button class="btn btn-ghost" id="sfxStop">全部止める</button>
+        </div>
+
+        <div class="pad-manager" id="padManager" hidden>
+          <div class="pad-manager-head">
+            <span>並び / 名前 / キー / 音量 / 再生</span>
+            <span class="pad-usage" id="padUsage"></span>
+          </div>
+          <ul class="pad-list" id="padList"></ul>
+          <div class="pad-restore" id="padRestore" hidden>
+            <span>外した内蔵音を戻す:</span>
+            <span id="padRestoreList"></span>
+          </div>
+        </div>
+
+        <div class="ctl">
+          <label for="sfxLevel">効果音の音量</label>
+          <input type="range" id="sfxLevel" min="0" max="1.5" step="0.01" value="0.9" />
+          <output for="sfxLevel">90%</output>
+        </div>
+      </section>
+      </div>
+
+      <!-- ==================== 曲 ==================== -->
+      <section class="panel panel-decks">
+        <h2><span class="dot"></span>曲</h2>
+        <div class="deck-grid" id="deckGrid"></div>
+        <div class="ctl">
+          <label for="musicLevel">曲全体の音量</label>
+          <input type="range" id="musicLevel" min="0" max="1.5" step="0.01" value="0.9" />
+          <output for="musicLevel">90%</output>
+        </div>
+      </section>
+
+      <!-- ==================== 録音したもの ==================== -->
+      <section class="panel panel-takes">
+        <h2><span class="dot"></span>録音したもの</h2>
+        <ul class="takes" id="takes">
+          <li class="takes-empty">まだ録音がありません。右上の「録音」から始めてください。</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span><kbd>Space</kbd> トーク</span>
+      <span><kbd>1</kbd>〜<kbd>0</kbd> 効果音（変更可）</span>
+      <span><kbd>R</kbd> 録音の開始 / 停止</span>
+      <span><kbd>A</kbd> / <kbd>B</kbd> デッキ再生・停止</span>
+      <span class="foot-note">録音した音はブラウザの中だけにあります。どこにも送信されません。</span>
+    </footer>
+
+    <script type="module" src="src/app.js"></script>
+  </body>
+</html>
